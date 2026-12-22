@@ -31,7 +31,7 @@ jd-skill-radar/
 python etl.py
 
 # 2. 启动看板（浏览器打开 http://localhost:8501）
-streamlit run app.py
+python -m streamlit run app.py
 
 # 3. 生成真实数据词频报告
 python analyze_jd.py --input data/jd_real_curated.csv --outdir output_real

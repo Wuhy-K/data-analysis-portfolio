@@ -29,7 +29,7 @@ ai-job-assistant/
 ## 快速开始
 
 ```bash
-streamlit run app.py
+python -m streamlit run app.py
 # 命令行冒烟测试
 python -c "from core import Agent; a=Agent(); print(a.run('R23 我还差什么？')['answer'])"
 # 检索评测
