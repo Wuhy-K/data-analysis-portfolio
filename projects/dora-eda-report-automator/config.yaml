@@ -1,0 +1,10 @@
+# DORA business analytics pipeline configuration.
+scenario: business
+input_file: "data/raw/insurance.csv"
+output_dir: "output/business_report"
+db_path: "output/business_report/business.db"
+report_title: "保险业务数据分析与自动报告"
+
+# Display labels used in the HTML report and conclusions.
+entity_name: "客户保单"
+target_label: "保费"

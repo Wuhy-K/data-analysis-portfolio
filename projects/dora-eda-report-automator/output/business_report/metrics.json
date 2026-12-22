@@ -1,0 +1,465 @@
+{
+  "source_name": "insurance.csv",
+  "scope_note": null,
+  "overview": {
+    "policy_count": 1337.0,
+    "total_charges": 17754185.43,
+    "avg_charges": 13279.12,
+    "avg_bmi": 30.66,
+    "avg_age": 39.2,
+    "smoker_rate_pct": 20.49,
+    "high_risk_count": 145.0,
+    "high_risk_rate_pct": 10.85,
+    "high_risk_avg_charges": 41557.99,
+    "other_avg_charges": 9839.16
+  },
+  "conclusions": [
+    "整体经营：有效保单 1,337 条，总保费 17,754,185.43 元（约 1,775.42 万元），户均保费 13,279.12 元，吸烟客户占比 20.49%。",
+    "吸烟因素：吸烟客户户均保费 32,050.23 元，不吸烟客户 8,440.66 元，是不吸烟客户的 3.80 倍；吸烟客户贡献总保费的 49.46%。",
+    "区域表现：户均保费最高的是东南（14,735.41 元），最低的是西南（12,346.94 元），最高与最低相差 19.34%；总保费占比最高的是东南（30.21%）。",
+    "年龄结构：50岁及以上客户户均保费最高（17,902.55 元）；吸烟率最高的年龄段是30-39岁（22.57%）。",
+    "高风险客户（吸烟且 BMI≥30）145 人，占比 10.85%，户均保费 41,557.99 元，是其他客户（9,839.16 元）的 4.22 倍。",
+    "数据质量：源数据 1,338 行，去重 1 行、缺失剔除 0 行后保留 1,337 行；IQR 异常值仅标记不删除（BMI 9 条、保费 139 条）。"
+  ],
+  "quality": {
+    "raw_rows": 1338,
+    "raw_columns": 7,
+    "clean_rows": 1337,
+    "clean_columns": 13,
+    "removed_rows": 1,
+    "removed_duplicates": 1,
+    "removed_missing_rows": 0,
+    "missing_cells_before": 0,
+    "missing_cells_after": 0,
+    "missing_by_column": {},
+    "invalid_numeric_cells": 0,
+    "invalid_category_cells": 0,
+    "out_of_range_cells": 0,
+    "outlier_counts": {
+      "bmi": 9,
+      "charges": 139
+    },
+    "rules": [
+      {
+        "rule_name": "standardize_columns",
+        "column_name": "all",
+        "action": "rename",
+        "affected_rows": 0,
+        "detail": "列名去空格、转小写，空格替换为下划线"
+      },
+      {
+        "rule_name": "schema_check",
+        "column_name": "age,sex,bmi,children,smoker,region,charges",
+        "action": "validate",
+        "affected_rows": 0,
+        "detail": "校验 7 个必需字段全部存在"
+      },
+      {
+        "rule_name": "normalize_text",
+        "column_name": "sex,smoker,region",
+        "action": "normalize",
+        "affected_rows": 0,
+        "detail": "去首尾空格并统一小写（sex / smoker / region）"
+      },
+      {
+        "rule_name": "deduplicate",
+        "column_name": "all",
+        "action": "drop",
+        "affected_rows": 1,
+        "detail": "删除完全重复记录，保留首条"
+      },
+      {
+        "rule_name": "coerce_numeric",
+        "column_name": "age,bmi,children,charges",
+        "action": "coerce",
+        "affected_rows": 0,
+        "detail": "非数值内容无法解析时置为空值"
+      },
+      {
+        "rule_name": "validate_category",
+        "column_name": "sex,smoker,region",
+        "action": "nullify",
+        "affected_rows": 0,
+        "detail": "不在合法枚举内的取值置为空值（sex / smoker / region）"
+      },
+      {
+        "rule_name": "range_check",
+        "column_name": "age,bmi,children,charges",
+        "action": "nullify",
+        "affected_rows": 0,
+        "detail": "超出合理业务区间的值置为空值（age 18-100、bmi 10-80 等）"
+      },
+      {
+        "rule_name": "handle_missing",
+        "column_name": "age,sex,bmi,children,smoker,region,charges",
+        "action": "drop",
+        "affected_rows": 0,
+        "detail": "关键字段缺失的记录整行剔除，不做主观填补"
+      },
+      {
+        "rule_name": "flag_outliers_iqr",
+        "column_name": "bmi",
+        "action": "flag_only",
+        "affected_rows": 9,
+        "detail": "IQR 1.5 倍法则识别异常值，仅标记不删除"
+      },
+      {
+        "rule_name": "flag_outliers_iqr",
+        "column_name": "charges",
+        "action": "flag_only",
+        "affected_rows": 139,
+        "detail": "IQR 1.5 倍法则识别异常值，仅标记不删除"
+      },
+      {
+        "rule_name": "derive_dimensions",
+        "column_name": "age_group,bmi_level,is_smoker,is_high_risk",
+        "action": "derive",
+        "affected_rows": 1337,
+        "detail": "派生年龄段、BMI 分层、是否吸烟与高风险标识（吸烟且 BMI≥30）"
+      }
+    ]
+  },
+  "metrics": [
+    {
+      "name": "overview_kpi",
+      "label": "核心指标总览",
+      "formula": "有效保单数=COUNT(*)；总保费=SUM(charges)；户均保费=AVG(charges)；吸烟率=AVG(is_smoker)*100；高风险客户=吸烟且BMI>=30的人数，高风险占比=高风险人数/有效保单数；高风险客户户均保费=高风险客户 charges 均值",
+      "rows": [
+        {
+          "policy_count": 1337,
+          "total_charges": 17754185.43,
+          "avg_charges": 13279.12,
+          "avg_bmi": 30.66,
+          "avg_age": 39.2,
+          "smoker_rate_pct": 20.49,
+          "high_risk_count": 145,
+          "high_risk_rate_pct": 10.85,
+          "high_risk_avg_charges": 41557.99,
+          "other_avg_charges": 9839.16
+        }
+      ]
+    },
+    {
+      "name": "region_ranking",
+      "label": "分区域保费排名",
+      "formula": "按 dim_region 关联区域中文名；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)；保费占比=区域总保费/全量总保费（窗口汇总）",
+      "rows": [
+        {
+          "region": "东南",
+          "policy_count": 364,
+          "total_charges": 5363689.76,
+          "avg_charges": 14735.41,
+          "avg_bmi": 33.36,
+          "smoker_rate_pct": 25.0,
+          "avg_charge_rank": 1,
+          "total_charge_share_pct": 30.21
+        },
+        {
+          "region": "东北",
+          "policy_count": 324,
+          "total_charges": 4343668.58,
+          "avg_charges": 13406.38,
+          "avg_bmi": 29.17,
+          "smoker_rate_pct": 20.68,
+          "avg_charge_rank": 2,
+          "total_charge_share_pct": 24.47
+        },
+        {
+          "region": "西北",
+          "policy_count": 324,
+          "total_charges": 4034072.43,
+          "avg_charges": 12450.84,
+          "avg_bmi": 29.2,
+          "smoker_rate_pct": 17.9,
+          "avg_charge_rank": 3,
+          "total_charge_share_pct": 22.72
+        },
+        {
+          "region": "西南",
+          "policy_count": 325,
+          "total_charges": 4012754.65,
+          "avg_charges": 12346.94,
+          "avg_bmi": 30.6,
+          "smoker_rate_pct": 17.85,
+          "avg_charge_rank": 4,
+          "total_charge_share_pct": 22.6
+        }
+      ]
+    },
+    {
+      "name": "age_group_profile",
+      "label": "分年龄段客户画像",
+      "formula": "按 age_group 分组；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)；吸烟率=AVG(is_smoker)*100",
+      "rows": [
+        {
+          "age_group": "18-29岁",
+          "policy_count": 416,
+          "avg_charges": 9200.62,
+          "avg_bmi": 29.85,
+          "smoker_rate_pct": 20.67,
+          "avg_charge_rank": 4
+        },
+        {
+          "age_group": "30-39岁",
+          "policy_count": 257,
+          "avg_charges": 11738.78,
+          "avg_bmi": 30.44,
+          "smoker_rate_pct": 22.57,
+          "avg_charge_rank": 3
+        },
+        {
+          "age_group": "40-49岁",
+          "policy_count": 279,
+          "avg_charges": 14399.2,
+          "avg_bmi": 30.71,
+          "smoker_rate_pct": 22.22,
+          "avg_charge_rank": 2
+        },
+        {
+          "age_group": "50岁及以上",
+          "policy_count": 385,
+          "avg_charges": 17902.55,
+          "avg_bmi": 31.66,
+          "smoker_rate_pct": 17.66,
+          "avg_charge_rank": 1
+        }
+      ]
+    },
+    {
+      "name": "smoker_comparison",
+      "label": "吸烟与不吸烟客户对比",
+      "formula": "按 is_smoker 分组；vs_non_smoker_multiple=吸烟组户均保费/不吸烟组户均保费（窗口函数取非吸烟组均值）",
+      "rows": [
+        {
+          "smoker_group": "吸烟",
+          "policy_count": 274,
+          "avg_charges": 32050.23,
+          "avg_bmi": 30.71,
+          "total_charges": 8781763.52,
+          "vs_non_smoker_multiple": 3.8
+        },
+        {
+          "smoker_group": "不吸烟",
+          "policy_count": 1063,
+          "avg_charges": 8440.66,
+          "avg_bmi": 30.65,
+          "total_charges": 8972421.91,
+          "vs_non_smoker_multiple": 1.0
+        }
+      ]
+    },
+    {
+      "name": "region_smoker_matrix",
+      "label": "区域 × 吸烟交叉分析",
+      "formula": "关联 dim_region 后按区域与吸烟分组；charge_rank_in_region=RANK() OVER (PARTITION BY 区域 ORDER BY AVG(charges) DESC)",
+      "rows": [
+        {
+          "region": "东北",
+          "smoker_group": "吸烟",
+          "policy_count": 67,
+          "avg_charges": 29673.54,
+          "charge_rank_in_region": 1
+        },
+        {
+          "region": "东北",
+          "smoker_group": "不吸烟",
+          "policy_count": 257,
+          "avg_charges": 9165.53,
+          "charge_rank_in_region": 2
+        },
+        {
+          "region": "东南",
+          "smoker_group": "吸烟",
+          "policy_count": 91,
+          "avg_charges": 34845.0,
+          "charge_rank_in_region": 1
+        },
+        {
+          "region": "东南",
+          "smoker_group": "不吸烟",
+          "policy_count": 273,
+          "avg_charges": 8032.22,
+          "charge_rank_in_region": 2
+        },
+        {
+          "region": "西北",
+          "smoker_group": "吸烟",
+          "policy_count": 58,
+          "avg_charges": 30192.0,
+          "charge_rank_in_region": 1
+        },
+        {
+          "region": "西北",
+          "smoker_group": "不吸烟",
+          "policy_count": 266,
+          "avg_charges": 8582.47,
+          "charge_rank_in_region": 2
+        },
+        {
+          "region": "西南",
+          "smoker_group": "吸烟",
+          "policy_count": 58,
+          "avg_charges": 32269.06,
+          "charge_rank_in_region": 1
+        },
+        {
+          "region": "西南",
+          "smoker_group": "不吸烟",
+          "policy_count": 267,
+          "avg_charges": 8019.28,
+          "charge_rank_in_region": 2
+        }
+      ]
+    },
+    {
+      "name": "age_group_top_region",
+      "label": "各年龄段保费最高区域",
+      "formula": "按年龄段与区域分组求户均保费；取每个年龄段户均保费最高的区域（ROW_NUMBER() OVER (PARTITION BY 年龄段 ORDER BY AVG(charges) DESC) = 1）",
+      "rows": [
+        {
+          "age_group": "18-29岁",
+          "top_region": "东南",
+          "policy_count": 115,
+          "avg_charges": 10318.67
+        },
+        {
+          "age_group": "30-39岁",
+          "top_region": "东北",
+          "policy_count": 61,
+          "avg_charges": 12791.19
+        },
+        {
+          "age_group": "40-49岁",
+          "top_region": "东南",
+          "policy_count": 79,
+          "avg_charges": 16838.41
+        },
+        {
+          "age_group": "50岁及以上",
+          "top_region": "东南",
+          "policy_count": 101,
+          "avg_charges": 20431.87
+        }
+      ]
+    },
+    {
+      "name": "bmi_level_profile",
+      "label": "BMI 分层画像",
+      "formula": "按 bmi_level 分组（偏瘦<18.5、正常18.5-24.9、超重25-29.9、肥胖>=30）；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)",
+      "rows": [
+        {
+          "bmi_level": "肥胖",
+          "policy_count": 704,
+          "avg_charges": 15580.7,
+          "smoker_rate_pct": 20.45,
+          "avg_charge_rank": 1
+        },
+        {
+          "bmi_level": "超重",
+          "policy_count": 386,
+          "avg_charges": 10997.8,
+          "smoker_rate_pct": 19.43,
+          "avg_charge_rank": 2
+        },
+        {
+          "bmi_level": "正常",
+          "policy_count": 226,
+          "avg_charges": 10435.44,
+          "smoker_rate_pct": 22.12,
+          "avg_charge_rank": 3
+        },
+        {
+          "bmi_level": "偏瘦",
+          "policy_count": 21,
+          "avg_charges": 8657.62,
+          "smoker_rate_pct": 23.81,
+          "avg_charge_rank": 4
+        }
+      ]
+    },
+    {
+      "name": "quality_summary",
+      "label": "数据清洗规则执行日志",
+      "formula": "来自入库表 data_quality_log，逐条记录清洗规则、作用字段、处理动作与影响行数，用于报告可追溯",
+      "rows": [
+        {
+          "rule_name": "standardize_columns",
+          "column_name": "all",
+          "action": "rename",
+          "affected_rows": 0,
+          "detail": "列名去空格、转小写，空格替换为下划线"
+        },
+        {
+          "rule_name": "schema_check",
+          "column_name": "age,sex,bmi,children,smoker,region,charges",
+          "action": "validate",
+          "affected_rows": 0,
+          "detail": "校验 7 个必需字段全部存在"
+        },
+        {
+          "rule_name": "normalize_text",
+          "column_name": "sex,smoker,region",
+          "action": "normalize",
+          "affected_rows": 0,
+          "detail": "去首尾空格并统一小写（sex / smoker / region）"
+        },
+        {
+          "rule_name": "deduplicate",
+          "column_name": "all",
+          "action": "drop",
+          "affected_rows": 1,
+          "detail": "删除完全重复记录，保留首条"
+        },
+        {
+          "rule_name": "coerce_numeric",
+          "column_name": "age,bmi,children,charges",
+          "action": "coerce",
+          "affected_rows": 0,
+          "detail": "非数值内容无法解析时置为空值"
+        },
+        {
+          "rule_name": "validate_category",
+          "column_name": "sex,smoker,region",
+          "action": "nullify",
+          "affected_rows": 0,
+          "detail": "不在合法枚举内的取值置为空值（sex / smoker / region）"
+        },
+        {
+          "rule_name": "range_check",
+          "column_name": "age,bmi,children,charges",
+          "action": "nullify",
+          "affected_rows": 0,
+          "detail": "超出合理业务区间的值置为空值（age 18-100、bmi 10-80 等）"
+        },
+        {
+          "rule_name": "handle_missing",
+          "column_name": "age,sex,bmi,children,smoker,region,charges",
+          "action": "drop",
+          "affected_rows": 0,
+          "detail": "关键字段缺失的记录整行剔除，不做主观填补"
+        },
+        {
+          "rule_name": "flag_outliers_iqr",
+          "column_name": "bmi",
+          "action": "flag_only",
+          "affected_rows": 9,
+          "detail": "IQR 1.5 倍法则识别异常值，仅标记不删除"
+        },
+        {
+          "rule_name": "flag_outliers_iqr",
+          "column_name": "charges",
+          "action": "flag_only",
+          "affected_rows": 139,
+          "detail": "IQR 1.5 倍法则识别异常值，仅标记不删除"
+        },
+        {
+          "rule_name": "derive_dimensions",
+          "column_name": "age_group,bmi_level,is_smoker,is_high_risk",
+          "action": "derive",
+          "affected_rows": 1337,
+          "detail": "派生年龄段、BMI 分层、是否吸烟与高风险标识（吸烟且 BMI≥30）"
+        }
+      ]
+    }
+  ]
+}

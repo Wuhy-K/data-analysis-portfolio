@@ -1,0 +1,10 @@
+[
+  {"question": "长沙数据类实习最看重哪些技能？", "expected": ["词频报告", "Top"]},
+  {"question": "R23 AI实习生的岗位要求是什么？", "expected": ["JD-R23", "AI实习生"]},
+  {"question": "AI 方向岗位需要哪些能力？", "expected": ["AI 工具使用", "AI 项目经验", "Agent"]},
+  {"question": "油猴脚本有哪些禁投规则？", "expected": ["BOSS油猴脚本", "禁投"]},
+  {"question": "数据分析项目应该怎么做？", "expected": ["求职定位与项目规划", "项目一"]},
+  {"question": "经营分析实习生 R08 有什么要求？", "expected": ["JD-R08", "经营分析"]},
+  {"question": "大数据开发岗位需要什么技术栈？", "expected": ["JD-R02", "JD-R15", "数据开发", "Airflow"]},
+  {"question": "简历上项目经历怎么写？", "expected": ["求职定位与项目规划", "简历"]}
+]

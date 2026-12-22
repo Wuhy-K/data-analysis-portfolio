@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保险业务数据分析与自动报告</title>
+    <style>
+        :root {
+            --primary: #1a535c;
+            --accent: #2f9e94;
+            --aqua: #4ecdc4;
+            --bg: #f5f7f9;
+            --card: #ffffff;
+            --text: #1f2933;
+            --muted: #6b7280;
+            --border: #e2e8f0;
+            --warn: #c2410c;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+            line-height: 1.65;
+        }
+        .header {
+            background: linear-gradient(120deg, #1a535c 0%, #2f7f84 60%, #4ecdc4 100%);
+            color: #fff;
+            padding: 2.2rem 2.5rem;
+        }
+        .header h1 { margin: 0 0 0.4rem; font-size: 1.75rem; }
+        .header p { margin: 0.15rem 0; font-size: 0.92rem; opacity: 0.92; }
+        .scope-tag {
+            display: inline-block;
+            margin-top: 0.6rem;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.82rem;
+        }
+        main { max-width: 1280px; margin: 0 auto; padding: 2rem 2.2rem 3rem; }
+        section { margin-bottom: 2.4rem; }
+        h2 {
+            font-size: 1.28rem;
+            color: var(--primary);
+            margin: 0 0 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--aqua);
+        }
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 1rem;
+        }
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        .kpi-card .label { font-size: 0.82rem; color: var(--muted); }
+        .kpi-card .value { font-size: 1.5rem; font-weight: 700; color: var(--primary); margin-top: 0.2rem; }
+        .conclusion-box {
+            background: #ecfbf9;
+            border: 1px solid #bdeee9;
+            border-left: 4px solid var(--accent);
+            border-radius: 10px;
+            padding: 1rem 1.3rem;
+        }
+        .conclusion-box ol { margin: 0; padding-left: 1.3rem; }
+        .conclusion-box li { margin: 0.35rem 0; font-size: 0.94rem; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+            margin-bottom: 1.2rem;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 0.8rem 1.2rem;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+            color: var(--primary);
+        }
+        .card-body { padding: 1rem 1.2rem; }
+        .formula {
+            font-size: 0.84rem;
+            color: var(--muted);
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 0.55rem 0.8rem;
+            margin-bottom: 0.8rem;
+        }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+        th, td { padding: 0.55rem 0.75rem; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
+        td:last-child, th:last-child { white-space: normal; }
+        thead th { background: var(--primary); color: #fff; font-weight: 600; }
+        tbody tr:nth-child(even) { background: #f9fbfc; }
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.2rem;
+        }
+        .chart-card img { width: 100%; height: auto; display: block; }
+        .footer {
+            color: var(--muted);
+            font-size: 0.82rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1rem;
+            margin-top: 2rem;
+        }
+        @media (max-width: 720px) {
+            main { padding: 1.2rem; }
+            .chart-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>保险业务数据分析与自动报告</h1>
+        <p>数据源：insurance.csv · 分析对象：客户保单 · 核心指标：保费</p>
+        <p>报告生成时间：2026-12-21 09:38:58 UTC</p>
+        
+    </header>
+
+    <main>
+        <section id="kpi">
+            <h2>核心指标总览</h2>
+            <div class="kpi-grid">
+                
+                <div class="kpi-card">
+                    <div class="label">有效保单数</div>
+                    <div class="value">1,337</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">总保费（万元）</div>
+                    <div class="value">1,775.42</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">户均保费（元）</div>
+                    <div class="value">13,279.12</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">吸烟客户占比</div>
+                    <div class="value">20.49%</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">高风险客户数</div>
+                    <div class="value">145</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">高风险客户占比</div>
+                    <div class="value">10.85%</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">高风险户均保费（元）</div>
+                    <div class="value">41,557.99</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">平均 BMI</div>
+                    <div class="value">30.66</div>
+                </div>
+                
+            </div>
+        </section>
+
+        <section id="conclusions">
+            <h2>自动分析结论</h2>
+            <div class="conclusion-box">
+                <ol>
+                    
+                    <li>整体经营：有效保单 1,337 条，总保费 17,754,185.43 元（约 1,775.42 万元），户均保费 13,279.12 元，吸烟客户占比 20.49%。</li>
+                    
+                    <li>吸烟因素：吸烟客户户均保费 32,050.23 元，不吸烟客户 8,440.66 元，是不吸烟客户的 3.80 倍；吸烟客户贡献总保费的 49.46%。</li>
+                    
+                    <li>区域表现：户均保费最高的是东南（14,735.41 元），最低的是西南（12,346.94 元），最高与最低相差 19.34%；总保费占比最高的是东南（30.21%）。</li>
+                    
+                    <li>年龄结构：50岁及以上客户户均保费最高（17,902.55 元）；吸烟率最高的年龄段是30-39岁（22.57%）。</li>
+                    
+                    <li>高风险客户（吸烟且 BMI≥30）145 人，占比 10.85%，户均保费 41,557.99 元，是其他客户（9,839.16 元）的 4.22 倍。</li>
+                    
+                    <li>数据质量：源数据 1,338 行，去重 1 行、缺失剔除 0 行后保留 1,337 行；IQR 异常值仅标记不删除（BMI 9 条、保费 139 条）。</li>
+                    
+                </ol>
+            </div>
+        </section>
+
+        <section id="quality">
+            <h2>数据质量与清洗日志</h2>
+            <div class="kpi-grid">
+                
+                <div class="kpi-card">
+                    <div class="label">原始行数</div>
+                    <div class="value">1,338</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">清洗后行数</div>
+                    <div class="value">1,337</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">删除重复行</div>
+                    <div class="value">1</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">缺失剔除行</div>
+                    <div class="value">0</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">非法 / 越界单元格</div>
+                    <div class="value">0</div>
+                </div>
+                
+                <div class="kpi-card">
+                    <div class="label">IQR 异常值（BMI / 保费，仅标记）</div>
+                    <div class="value">9 / 139</div>
+                </div>
+                
+            </div>
+            <div class="card" style="margin-top: 1rem;">
+                <div class="card-header">规则执行明细（可追溯到影响行数）</div>
+                <div class="card-body table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                
+                                <th>规则名</th>
+                                
+                                <th>作用字段</th>
+                                
+                                <th>处理动作</th>
+                                
+                                <th>影响行数</th>
+                                
+                                <th>规则说明</th>
+                                
+                            </tr>
+                        </thead>
+                        <tbody>
+                            
+                            <tr>
+                                
+                                <td>standardize_columns</td>
+                                
+                                <td>all</td>
+                                
+                                <td>rename</td>
+                                
+                                <td>0</td>
+                                
+                                <td>列名去空格、转小写，空格替换为下划线</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>schema_check</td>
+                                
+                                <td>age,sex,bmi,children,smoker,region,charges</td>
+                                
+                                <td>validate</td>
+                                
+                                <td>0</td>
+                                
+                                <td>校验 7 个必需字段全部存在</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>normalize_text</td>
+                                
+                                <td>sex,smoker,region</td>
+                                
+                                <td>normalize</td>
+                                
+                                <td>0</td>
+                                
+                                <td>去首尾空格并统一小写（sex / smoker / region）</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>deduplicate</td>
+                                
+                                <td>all</td>
+                                
+                                <td>drop</td>
+                                
+                                <td>1</td>
+                                
+                                <td>删除完全重复记录，保留首条</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>coerce_numeric</td>
+                                
+                                <td>age,bmi,children,charges</td>
+                                
+                                <td>coerce</td>
+                                
+                                <td>0</td>
+                                
+                                <td>非数值内容无法解析时置为空值</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>validate_category</td>
+                                
+                                <td>sex,smoker,region</td>
+                                
+                                <td>nullify</td>
+                                
+                                <td>0</td>
+                                
+                                <td>不在合法枚举内的取值置为空值（sex / smoker / region）</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>range_check</td>
+                                
+                                <td>age,bmi,children,charges</td>
+                                
+                                <td>nullify</td>
+                                
+                                <td>0</td>
+                                
+                                <td>超出合理业务区间的值置为空值（age 18-100、bmi 10-80 等）</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>handle_missing</td>
+                                
+                                <td>age,sex,bmi,children,smoker,region,charges</td>
+                                
+                                <td>drop</td>
+                                
+                                <td>0</td>
+                                
+                                <td>关键字段缺失的记录整行剔除，不做主观填补</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>flag_outliers_iqr</td>
+                                
+                                <td>bmi</td>
+                                
+                                <td>flag_only</td>
+                                
+                                <td>9</td>
+                                
+                                <td>IQR 1.5 倍法则识别异常值，仅标记不删除</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>flag_outliers_iqr</td>
+                                
+                                <td>charges</td>
+                                
+                                <td>flag_only</td>
+                                
+                                <td>139</td>
+                                
+                                <td>IQR 1.5 倍法则识别异常值，仅标记不删除</td>
+                                
+                            </tr>
+                            
+                            <tr>
+                                
+                                <td>derive_dimensions</td>
+                                
+                                <td>age_group,bmi_level,is_smoker,is_high_risk</td>
+                                
+                                <td>derive</td>
+                                
+                                <td>1,337</td>
+                                
+                                <td>派生年龄段、BMI 分层、是否吸烟与高风险标识（吸烟且 BMI≥30）</td>
+                                
+                            </tr>
+                            
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <section id="metrics">
+            <h2>指标口径与明细</h2>
+            
+            <div class="card">
+                <div class="card-header">分区域保费排名</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>按 dim_region 关联区域中文名；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)；保费占比=区域总保费/全量总保费（窗口汇总）</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>区域</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>总保费（元）</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                    <th>平均 BMI</th>
+                                    
+                                    <th>吸烟客户占比（%）</th>
+                                    
+                                    <th>户均保费排名</th>
+                                    
+                                    <th>总保费占比（%）</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>364</td>
+                                    
+                                    <td>5,363,689.76</td>
+                                    
+                                    <td>14,735.41</td>
+                                    
+                                    <td>33.36</td>
+                                    
+                                    <td>25.00</td>
+                                    
+                                    <td>1</td>
+                                    
+                                    <td>30.21</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>东北</td>
+                                    
+                                    <td>324</td>
+                                    
+                                    <td>4,343,668.58</td>
+                                    
+                                    <td>13,406.38</td>
+                                    
+                                    <td>29.17</td>
+                                    
+                                    <td>20.68</td>
+                                    
+                                    <td>2</td>
+                                    
+                                    <td>24.47</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西北</td>
+                                    
+                                    <td>324</td>
+                                    
+                                    <td>4,034,072.43</td>
+                                    
+                                    <td>12,450.84</td>
+                                    
+                                    <td>29.20</td>
+                                    
+                                    <td>17.90</td>
+                                    
+                                    <td>3</td>
+                                    
+                                    <td>22.72</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西南</td>
+                                    
+                                    <td>325</td>
+                                    
+                                    <td>4,012,754.65</td>
+                                    
+                                    <td>12,346.94</td>
+                                    
+                                    <td>30.60</td>
+                                    
+                                    <td>17.85</td>
+                                    
+                                    <td>4</td>
+                                    
+                                    <td>22.60</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">分年龄段客户画像</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>按 age_group 分组；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)；吸烟率=AVG(is_smoker)*100</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>年龄段</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                    <th>平均 BMI</th>
+                                    
+                                    <th>吸烟客户占比（%）</th>
+                                    
+                                    <th>户均保费排名</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>18-29岁</td>
+                                    
+                                    <td>416</td>
+                                    
+                                    <td>9,200.62</td>
+                                    
+                                    <td>29.85</td>
+                                    
+                                    <td>20.67</td>
+                                    
+                                    <td>4</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>30-39岁</td>
+                                    
+                                    <td>257</td>
+                                    
+                                    <td>11,738.78</td>
+                                    
+                                    <td>30.44</td>
+                                    
+                                    <td>22.57</td>
+                                    
+                                    <td>3</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>40-49岁</td>
+                                    
+                                    <td>279</td>
+                                    
+                                    <td>14,399.20</td>
+                                    
+                                    <td>30.71</td>
+                                    
+                                    <td>22.22</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>50岁及以上</td>
+                                    
+                                    <td>385</td>
+                                    
+                                    <td>17,902.55</td>
+                                    
+                                    <td>31.66</td>
+                                    
+                                    <td>17.66</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">吸烟与不吸烟客户对比</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>按 is_smoker 分组；vs_non_smoker_multiple=吸烟组户均保费/不吸烟组户均保费（窗口函数取非吸烟组均值）</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>吸烟情况</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                    <th>平均 BMI</th>
+                                    
+                                    <th>总保费（元）</th>
+                                    
+                                    <th>相对非吸烟客户倍数</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>吸烟</td>
+                                    
+                                    <td>274</td>
+                                    
+                                    <td>32,050.23</td>
+                                    
+                                    <td>30.71</td>
+                                    
+                                    <td>8,781,763.52</td>
+                                    
+                                    <td>3.80</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>不吸烟</td>
+                                    
+                                    <td>1,063</td>
+                                    
+                                    <td>8,440.66</td>
+                                    
+                                    <td>30.65</td>
+                                    
+                                    <td>8,972,421.91</td>
+                                    
+                                    <td>1.00</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">区域 × 吸烟交叉分析</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>关联 dim_region 后按区域与吸烟分组；charge_rank_in_region=RANK() OVER (PARTITION BY 区域 ORDER BY AVG(charges) DESC)</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>区域</th>
+                                    
+                                    <th>吸烟情况</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                    <th>区域内排名</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>东北</td>
+                                    
+                                    <td>吸烟</td>
+                                    
+                                    <td>67</td>
+                                    
+                                    <td>29,673.54</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>东北</td>
+                                    
+                                    <td>不吸烟</td>
+                                    
+                                    <td>257</td>
+                                    
+                                    <td>9,165.53</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>吸烟</td>
+                                    
+                                    <td>91</td>
+                                    
+                                    <td>34,845.00</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>不吸烟</td>
+                                    
+                                    <td>273</td>
+                                    
+                                    <td>8,032.22</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西北</td>
+                                    
+                                    <td>吸烟</td>
+                                    
+                                    <td>58</td>
+                                    
+                                    <td>30,192.00</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西北</td>
+                                    
+                                    <td>不吸烟</td>
+                                    
+                                    <td>266</td>
+                                    
+                                    <td>8,582.47</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西南</td>
+                                    
+                                    <td>吸烟</td>
+                                    
+                                    <td>58</td>
+                                    
+                                    <td>32,269.06</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>西南</td>
+                                    
+                                    <td>不吸烟</td>
+                                    
+                                    <td>267</td>
+                                    
+                                    <td>8,019.28</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">各年龄段保费最高区域</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>按年龄段与区域分组求户均保费；取每个年龄段户均保费最高的区域（ROW_NUMBER() OVER (PARTITION BY 年龄段 ORDER BY AVG(charges) DESC) = 1）</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>年龄段</th>
+                                    
+                                    <th>保费最高区域</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>18-29岁</td>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>115</td>
+                                    
+                                    <td>10,318.67</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>30-39岁</td>
+                                    
+                                    <td>东北</td>
+                                    
+                                    <td>61</td>
+                                    
+                                    <td>12,791.19</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>40-49岁</td>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>79</td>
+                                    
+                                    <td>16,838.41</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>50岁及以上</td>
+                                    
+                                    <td>东南</td>
+                                    
+                                    <td>101</td>
+                                    
+                                    <td>20,431.87</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-header">BMI 分层画像</div>
+                <div class="card-body">
+                    <div class="formula"><strong>口径：</strong>按 bmi_level 分组（偏瘦&lt;18.5、正常18.5-24.9、超重25-29.9、肥胖&gt;=30）；户均保费排名=RANK() OVER (ORDER BY AVG(charges) DESC)</div>
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    
+                                    <th>BMI 分层</th>
+                                    
+                                    <th>有效保单数</th>
+                                    
+                                    <th>户均保费（元）</th>
+                                    
+                                    <th>吸烟客户占比（%）</th>
+                                    
+                                    <th>户均保费排名</th>
+                                    
+                                </tr>
+                            </thead>
+                            <tbody>
+                                
+                                <tr>
+                                    
+                                    <td>肥胖</td>
+                                    
+                                    <td>704</td>
+                                    
+                                    <td>15,580.70</td>
+                                    
+                                    <td>20.45</td>
+                                    
+                                    <td>1</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>超重</td>
+                                    
+                                    <td>386</td>
+                                    
+                                    <td>10,997.80</td>
+                                    
+                                    <td>19.43</td>
+                                    
+                                    <td>2</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>正常</td>
+                                    
+                                    <td>226</td>
+                                    
+                                    <td>10,435.44</td>
+                                    
+                                    <td>22.12</td>
+                                    
+                                    <td>3</td>
+                                    
+                                </tr>
+                                
+                                <tr>
+                                    
+                                    <td>偏瘦</td>
+                                    
+                                    <td>21</td>
+                                    
+                                    <td>8,657.62</td>
+                                    
+                                    <td>23.81</td>
+                                    
+                                    <td>4</td>
+                                    
+                                </tr>
+                                
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+        </section>
+
+        <section id="charts">
+            <h2>可视化图表</h2>
+            <div class="chart-grid">
+                
+                <div class="card chart-card">
+                    <div class="card-header">各区域户均保费对比</div>
+                    <img src="charts/business_charge_by_region.png" alt="各区域户均保费对比">
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">各年龄段户均保费对比</div>
+                    <img src="charts/business_charge_by_age_group.png" alt="各年龄段户均保费对比">
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">吸烟与不吸烟客户户均保费对比</div>
+                    <img src="charts/business_charge_by_smoker.png" alt="吸烟与不吸烟客户户均保费对比">
+                </div>
+                
+                <div class="card chart-card">
+                    <div class="card-header">BMI 与保费关系（按是否吸烟着色）</div>
+                    <img src="charts/business_bmi_vs_charges.png" alt="BMI 与保费关系（按是否吸烟着色）">
+                </div>
+                
+            </div>
+        </section>
+
+        <div class="footer">
+            本报告由 DORA 业务分析流水线自动生成：Pandas 清洗 → SQLite 入库（policies / dim_region / data_quality_log）→ SQL 指标（含 JOIN、RANK、ROW_NUMBER、PARTITION BY 窗口函数）→ Jinja2 报告渲染。
+            结论由规则模板基于指标结果拼装，所有数字均可回溯到 sql/metrics.sql 与源数据。
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,79 @@
+"""
+End-to-end tests for the Analyzer pipeline.
+"""
+
+from pathlib import Path
+
+import pandas as pd
+import pytest
+
+from dora.analyzer import run_analysis
+from dora.schema import Config
+
+
+@pytest.fixture
+def test_environment(tmp_path: Path) -> dict:
+    """
+    Creates a self-contained test environment with a dummy CSV and config file.
+
+    :param tmp_path: Path to the temporary file
+    """
+    data = {
+        "age": [25, 30, 35, 40, 45],
+        "sex": ["male", "female", "male", "female", "male"],
+        "bmi": [22.5, 25.1, 28.3, 26.8, 30.0],
+        "charges": [1000, 1200, 1500, 1800, 2200],
+    }
+    df = pd.DataFrame(data)
+
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    csv_path = data_dir / "test_data.csv"
+    df.to_csv(csv_path, index=False)
+
+    output_dir = tmp_path / "output"
+
+    config = Config(
+        input_file=csv_path,
+        output_dir=output_dir,
+        report_title="Test EDA Report",
+        target_variable="charges",
+        profile_enabled=True,
+        univariate_enabled=True,
+        bivariate_enabled=True,
+        bivariate_target_centric=True,
+        multivariate_enabled=True,
+        multivariate_correlation_cols=[],
+        univariate_plot_types={
+            "numerical": ["histogram"],
+            "categorical": ["barplot"],
+        },
+    )
+
+    return {"df": df, "config": config, "output_dir": output_dir}
+
+
+def test_full_pipeline(test_environment):
+    """
+    Tests the legacy EDA pipeline from start to finish.
+    """
+    # Set up the analyzer with our self-contained test data.
+    df = test_environment["df"]
+    config = test_environment["config"]
+    output_dir = test_environment["output_dir"]
+
+    # Run the entire legacy EDA pipeline once; the business pipeline is tested separately.
+    run_analysis(df, config)
+
+    # Assert: Verify that the pipeline produced the expected output files.
+    # This confirms the correctness of the run.
+    assert output_dir.exists()
+    assert (output_dir / "charts").exists()
+
+    # Find the HTML report (its name is dynamic)
+    html_files = list(output_dir.glob("*.html"))
+    assert len(html_files) == 1, "Expected one HTML report to be generated"
+
+    # Check for a specific, expected chart
+    expected_chart = output_dir / "charts" / "multivariate_correlation_matrix.png"
+    assert expected_chart.exists()
